@@ -34,5 +34,14 @@ export const hoyISO = () => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export const mensajeError = (error, porDefecto = "Ocurrió un error. Inténtalo de nuevo.") =>
-    error?.response?.data?.message || porDefecto;
+// Mensaje para el usuario a partir de un error de axios. Distingue los casos
+// sin mensaje del backend para que el aviso diga qué pasó.
+export const mensajeError = (error, porDefecto = "Ocurrió un error. Inténtalo de nuevo.") => {
+    const r = error?.response;
+    if (r?.data?.message) return r.data.message;
+    if (!r) return "No hay conexión con el servidor. Si el sistema estuvo inactivo, espera unos segundos e inténtalo de nuevo.";
+    if (r.status === 404) return "Esta función todavía no está disponible en el servidor (falta publicar la última versión del backend).";
+    if (r.status === 401) return "Tu sesión expiró. Vuelve a iniciar sesión.";
+    if (r.status >= 500) return `Error del servidor (${r.status}). Inténtalo de nuevo en unos minutos.`;
+    return porDefecto;
+};
