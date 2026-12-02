@@ -30,7 +30,7 @@ export default function MovimientoModal({ abierto, activo, catalogos, tipoInicia
             ubicacion: activo.ubicacion || "",
             responsableId: "",
             fechaDevolucion: "",
-            condicion: activo.condicion || "BUENO",
+            condicion: !activo.condicion || activo.condicion === "EN_REPARACION" ? "BUENO" : activo.condicion,
             comentario: ""
         });
     }, [abierto, activo, tipoInicial, tiposPermitidos]);

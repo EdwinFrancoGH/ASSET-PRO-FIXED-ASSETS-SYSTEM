@@ -11,7 +11,8 @@ export const LISTA_ESTADOS = Object.keys(INFO_ESTADO);
 export const INFO_CONDICION = {
     BUENO: { etiqueta: "Bueno", clase: "text-emerald-300" },
     REGULAR: { etiqueta: "Regular", clase: "text-amber-300" },
-    MALO: { etiqueta: "Malo", clase: "text-red-300" }
+    MALO: { etiqueta: "Malo", clase: "text-red-300" },
+    EN_REPARACION: { etiqueta: "En reparación", clase: "text-amber-300" }
 };
 export const LISTA_CONDICIONES = Object.keys(INFO_CONDICION);
 

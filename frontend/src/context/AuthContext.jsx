@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { obtenerMiUsuario } from "../services/auth.service";
+import { despertarServidor } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -25,8 +26,19 @@ export function AuthProvider({ children }) {
             setErrorPerfil("");
         } catch (error) {
             setUserData(null);
-            setErrorPerfil(error.response?.data?.message || "No se pudo cargar tu usuario. Revisa que el servidor esté encendido.");
+            const sinRespuesta = !error.response || error.code === "ECONNABORTED";
+            setErrorPerfil(
+                sinRespuesta
+                    ? "El servidor está tardando en responder (puede estar despertando). Espera unos segundos y pulsa Reintentar."
+                    : error.response.data?.message || "No se pudo cargar tu usuario."
+            );
         }
+    }, []);
+
+    // Despierta el backend apenas abre la app (login o cualquier ruta), en
+    // paralelo con Firebase, para acortar la espera del arranque en frío.
+    useEffect(() => {
+        despertarServidor();
     }, []);
 
     useEffect(() => {
@@ -52,6 +64,13 @@ export function AuthProvider({ children }) {
 
     const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 
+    // Vuelve a pedir el perfil mostrando la pantalla de carga.
+    const reintentarPerfil = useCallback(async () => {
+        setPerfilListo(false);
+        await cargarPerfil();
+        setPerfilListo(true);
+    }, [cargarPerfil]);
+
     const value = {
         user,
         userData,
@@ -62,7 +81,8 @@ export function AuthProvider({ children }) {
         login,
         logout,
         resetPassword,
-        refreshUserData: cargarPerfil
+        refreshUserData: cargarPerfil,
+        reintentarPerfil
     };
 
     return <AuthContext.Provider value={value}>{!loading && children}</AuthContext.Provider>;

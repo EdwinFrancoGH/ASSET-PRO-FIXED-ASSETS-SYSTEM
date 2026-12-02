@@ -32,7 +32,11 @@ export default function FichaPublicaPage() {
         fetch(`${API}/publico/activos/${encodeURIComponent(id)}`)
             .then(async (r) => {
                 const json = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(json.message || "No se pudo cargar la ficha.");
+                if (!r.ok) {
+                    // 404 sin mensaje JSON = el backend publicado aún no tiene la ruta pública.
+                    if (!json.message && r.status === 404) throw new Error("La ficha pública aún no está disponible en el servidor. Inténtalo más tarde.");
+                    throw new Error(json.message || `No se pudo cargar la ficha (error ${r.status}).`);
+                }
                 if (vivo) setFicha(json.data);
             })
             .catch((e) => vivo && setError(e.message === "Failed to fetch" ? "No hay conexión con el servidor. Intenta de nuevo en unos segundos." : e.message));

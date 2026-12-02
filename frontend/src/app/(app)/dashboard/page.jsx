@@ -43,8 +43,8 @@ export default function DashboardPage() {
 
     const tarjetas = r ? [
         { titulo: "Activos vigentes", valor: r.total, color: "text-white", icono: FiBox, fondo: "bg-brand-500/15 text-brand-300", href: "/activos" },
-        { titulo: "Asignados", valor: r.porEstado.ASIGNADO + r.porEstado.PRESTADO, color: "text-emerald-400", icono: FiUserCheck, fondo: "bg-emerald-500/15 text-emerald-300", href: "/activos?estado=ASIGNADO,PRESTADO" },
-        { titulo: "En reparación", valor: r.porEstado.EN_REPARACION, color: "text-amber-400", icono: FiTool, fondo: "bg-amber-500/15 text-amber-300", href: "/activos?estado=EN_REPARACION" },
+        { titulo: "Asignados", valor: r.asignados ?? r.porEstado.ASIGNADO + r.porEstado.PRESTADO, color: "text-emerald-400", icono: FiUserCheck, fondo: "bg-emerald-500/15 text-emerald-300", href: "/activos?estado=ASIGNADO,PRESTADO" },
+        { titulo: "En reparación", valor: r.enReparacion ?? r.porEstado.EN_REPARACION, color: "text-amber-400", icono: FiTool, fondo: "bg-amber-500/15 text-amber-300", href: "/activos?estado=EN_REPARACION" },
         { titulo: "No localizados", valor: r.noLocalizados, color: "text-red-400", icono: FiAlertTriangle, fondo: "bg-red-500/15 text-red-300", href: "/activos?noLocalizado=true" }
     ] : [];
 
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                                 <span className="flex items-center gap-3 text-stone-200"><FiDollarSign className="text-stone-400" /> Dados de baja</span>
                                 <span className="text-2xl font-bold text-stone-300">{r.bajas}</span>
                             </Link>
-                            <p className="text-xs text-stone-400">Disponibles en bodega: <strong className="text-stone-200">{r.porEstado.DISPONIBLE}</strong></p>
+                            <p className="text-xs text-stone-400">Disponibles en bodega: <strong className="text-stone-200">{r.disponibles ?? r.porEstado.DISPONIBLE}</strong></p>
                         </section>
                     </div>
 

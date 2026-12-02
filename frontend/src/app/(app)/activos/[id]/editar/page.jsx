@@ -28,8 +28,8 @@ export default function EditarActivoPage() {
 
     const guardar = async (datos) => {
         try {
-            const { descripcion, marca, modelo, serie, condicion, fechaCompra, valorCompra, vidaUtilAnios, observaciones, foto } = datos;
-            const { data } = await actualizarActivo(id, { descripcion, marca, modelo, serie, condicion, fechaCompra, valorCompra, vidaUtilAnios, observaciones, foto });
+            const { descripcion, marca, modelo, serie, bc, facturaCompra, condicion, fechaCompra, valorCompra, vidaUtilAnios, observaciones, foto } = datos;
+            const { data } = await actualizarActivo(id, { descripcion, marca, modelo, serie, bc, facturaCompra, condicion, fechaCompra, valorCompra, vidaUtilAnios, observaciones, foto });
             toastExito(data.message);
             router.push(`/activos/${id}`);
         } catch (e) {

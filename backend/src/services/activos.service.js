@@ -2,7 +2,7 @@ import db from "../config/firebase.js";
 import { ROLES } from "../config/roles.js";
 import {
     ESTADOS, LISTA_ESTADOS, LISTA_CONDICIONES, CONDICIONES, DIAS_SIN_AUDITAR,
-    calcularDepreciacion, prefijoDeNombre
+    calcularDepreciacion, prefijoDeNombre, estaEnReparacion
 } from "../config/activos.js";
 import { ErrorHttp } from "../utils/errores.js";
 import { hoyISO } from "../utils/fechas.js";
@@ -50,6 +50,8 @@ const validarDescriptivos = (d, { parcial = false } = {}) => {
     if (d.fechaCompra && !/^\d{4}-\d{2}-\d{2}$/.test(d.fechaCompra)) return "La fecha de compra no es válida.";
     if (d.fechaCompra && d.fechaCompra > hoyISO()) return "La fecha de compra no puede ser futura.";
     if (d.condicion && !LISTA_CONDICIONES.includes(d.condicion)) return "Condición no válida.";
+    if (t(d.bc).length > 60) return "El BC no puede tener más de 60 caracteres.";
+    if (t(d.facturaCompra).length > 60) return "La factura de compra no puede tener más de 60 caracteres.";
     if (d.foto && (typeof d.foto !== "string" || d.foto.length > 1_400_000 || !FOTO_VALIDA.test(d.foto))) {
         return "La foto debe ser una imagen JPEG válida y no superar el tamaño permitido.";
     }
@@ -61,6 +63,8 @@ const descriptivos = (d) => ({
     marca: t(d.marca),
     modelo: t(d.modelo),
     serie: t(d.serie).toUpperCase(),
+    bc: t(d.bc).toUpperCase(),
+    facturaCompra: t(d.facturaCompra),
     fechaCompra: d.fechaCompra || null,
     valorCompra: numeroONull(d.valorCompra),
     vidaUtilAnios: numeroONull(d.vidaUtilAnios),
@@ -82,7 +86,15 @@ export const listar = async (filtros = {}) => {
 
     return snapshot.docs
         .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .filter((a) => (estados ? estados.includes(a.estado) : filtros.incluirBajas === "true" || a.estado !== ESTADOS.BAJA))
+        .filter((a) => {
+            if (!estados) return filtros.incluirBajas === "true" || a.estado !== ESTADOS.BAJA;
+            // Un activo en reparación (por estado o condición) solo aparece
+            // en el filtro "En reparación", no en Asignado/Disponible/etc.
+            if (estados.includes(a.estado) && (!estaEnReparacion(a) || estados.includes(ESTADOS.EN_REPARACION))) return true;
+            // "En reparación" también trae los activos registrados con esa
+            // condición (aunque su estado sea Asignado, Disponible, etc.).
+            return estados.includes(ESTADOS.EN_REPARACION) && a.estado !== ESTADOS.BAJA && estaEnReparacion(a);
+        })
         .filter((a) => !filtros.tipoId || a.tipoId === filtros.tipoId)
         .filter((a) => !filtros.sucursalId || a.sucursalId === filtros.sucursalId)
         .filter((a) => !filtros.areaId || a.areaId === filtros.areaId)
@@ -93,7 +105,7 @@ export const listar = async (filtros = {}) => {
             const limite = new Date(Date.now() - DIAS_SIN_AUDITAR * 86400000).toISOString().slice(0, 10);
             return !a.ultimaAuditoria?.fecha || a.ultimaAuditoria.fecha < limite;
         })
-        .filter((a) => !q || [a.idActivo, a.codigo, a.descripcion, a.marca, a.modelo, a.serie, a.responsableNombre, a.tipoNombre, a.ubicacion]
+        .filter((a) => !q || [a.idActivo, a.codigo, a.descripcion, a.marca, a.modelo, a.serie, a.bc, a.facturaCompra, a.responsableNombre, a.tipoNombre, a.ubicacion]
             .some((v) => String(v || "").toLowerCase().includes(q)))
         .sort((a, b) => (a.idActivo || "").localeCompare(b.idActivo || ""))
         .map((a) => conCalculos(sinFoto(a)));
@@ -275,6 +287,11 @@ export const resumen = async () => {
         depreciacionMensual: suma(vigentes.filter((a) => a.valorLibros > 0), "depreciacionMensual"),
         sinAuditar: vigentes.filter((a) => !a.ultimaAuditoria?.fecha || a.ultimaAuditoria.fecha < limite).length,
         noLocalizados: vigentes.filter((a) => a.noLocalizado).length,
+        // Por estado o por condición (tarjeta "En reparación" del panel).
+        enReparacion: vigentes.filter(estaEnReparacion).length,
+        // Sin contar los que están en reparación (esos van solo en su tarjeta).
+        asignados: vigentes.filter((a) => [ESTADOS.ASIGNADO, ESTADOS.PRESTADO].includes(a.estado) && !estaEnReparacion(a)).length,
+        disponibles: vigentes.filter((a) => a.estado === ESTADOS.DISPONIBLE && !estaEnReparacion(a)).length,
         diasSinAuditar: DIAS_SIN_AUDITAR,
         porTipo: agrupar("tipoNombre"),
         porSucursal: agrupar("sucursalNombre"),

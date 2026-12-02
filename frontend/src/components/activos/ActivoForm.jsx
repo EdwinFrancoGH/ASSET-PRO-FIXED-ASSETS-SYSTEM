@@ -14,9 +14,9 @@ import { resizeImageToBase64 } from "../../utils/image";
 import { formatoMonto, hoyISO, mensajeError } from "../../utils/formato";
 
 const VACIO = {
-    tipoId: "", descripcion: "", marca: "", modelo: "", serie: "", condicion: "BUENO",
+    tipoId: "", descripcion: "", marca: "", modelo: "", serie: "", bc: "", condicion: "BUENO",
     sucursalId: "", areaId: "", ubicacion: "", responsableId: "",
-    fechaCompra: "", valorCompra: "", vidaUtilAnios: "", observaciones: "", foto: null
+    facturaCompra: "", fechaCompra: "", valorCompra: "", vidaUtilAnios: "", observaciones: "", foto: null
 };
 
 // Alta y edición de activos (columnas de la hoja MAIN). En edición no se
@@ -95,8 +95,11 @@ export default function ActivoForm({ inicial, onGuardar, onCancelar, textoBoton 
                         <Campo etiqueta="Modelo" htmlFor="modelo">
                             <input id="modelo" value={datos.modelo} onChange={set("modelo")} className={claseInput} />
                         </Campo>
-                        <Campo etiqueta="Serie" htmlFor="serie" ayuda="No puede repetirse entre activos." className="sm:col-span-2">
+                        <Campo etiqueta="Serie" htmlFor="serie" ayuda="No puede repetirse entre activos.">
                             <input id="serie" value={datos.serie} onChange={set("serie")} className={`${claseInput} font-mono uppercase`} />
+                        </Campo>
+                        <Campo etiqueta="BC" htmlFor="bc">
+                            <input id="bc" maxLength={60} value={datos.bc || ""} onChange={set("bc")} className={`${claseInput} font-mono uppercase`} />
                         </Campo>
                     </div>
 
@@ -145,7 +148,10 @@ export default function ActivoForm({ inicial, onGuardar, onCancelar, textoBoton 
             )}
 
             <Seccion titulo="Compra y depreciación">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <Campo etiqueta="Factura de compra" htmlFor="fac" ayuda="Opcional. Número de factura o CCF.">
+                        <input id="fac" maxLength={60} value={datos.facturaCompra || ""} onChange={set("facturaCompra")} placeholder="Ej. FAC-001234" className={claseInput} />
+                    </Campo>
                     <Campo etiqueta="Fecha de compra" htmlFor="fc">
                         <input id="fc" type="date" max={hoyISO()} value={datos.fechaCompra || ""} onChange={set("fechaCompra")} className={claseInput} />
                     </Campo>

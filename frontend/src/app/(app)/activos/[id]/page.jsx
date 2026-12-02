@@ -100,6 +100,7 @@ export default function ActivoDetallePage() {
                             <Dato etiqueta="Marca">{activo.marca}</Dato>
                             <Dato etiqueta="Modelo">{activo.modelo}</Dato>
                             <Dato etiqueta="Serie"><span className="font-mono">{activo.serie}</span></Dato>
+                            <Dato etiqueta="BC">{activo.bc ? <span className="font-mono">{activo.bc}</span> : ""}</Dato>
                             <Dato etiqueta="Responsable">{activo.responsableNombre}</Dato>
                             <Dato etiqueta="Sucursal / Área">{[activo.sucursalNombre, activo.areaNombre].filter(Boolean).join(" · ")}</Dato>
                             <Dato etiqueta="Líder de área">{activo.liderNombre}</Dato>
@@ -113,6 +114,7 @@ export default function ActivoDetallePage() {
                 <div className="space-y-6">
                     <Seccion titulo="Depreciación">
                         <dl className="space-y-3">
+                            <Dato etiqueta="Factura de compra">{activo.facturaCompra}</Dato>
                             <Dato etiqueta="Valor de compra">{activo.valorCompra != null ? `${formatoMonto(activo.valorCompra)} · ${formatoFecha(activo.fechaCompra)}` : ""}</Dato>
                             <Dato etiqueta="Vida útil">{activo.vidaUtilAnios ? `${activo.vidaUtilAnios} años` : ""}</Dato>
                             <Dato etiqueta="Depreciación mensual">{activo.depreciacionMensual != null ? formatoMonto(activo.depreciacionMensual) : ""}</Dato>

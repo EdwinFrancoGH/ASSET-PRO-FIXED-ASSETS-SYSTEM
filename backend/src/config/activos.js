@@ -18,9 +18,16 @@ export const ETIQUETAS_ESTADO = {
 };
 
 // Condición física observada (columna "Estado" del levantamiento).
-export const CONDICIONES = { BUENO: "BUENO", REGULAR: "REGULAR", MALO: "MALO" };
+// "En reparación" como condición permite registrar un activo que ya llega
+// dañado o en taller; en el panel y en los filtros cuenta igual que el
+// estado EN_REPARACION (ver estaEnReparacion).
+export const CONDICIONES = { BUENO: "BUENO", REGULAR: "REGULAR", MALO: "MALO", EN_REPARACION: "EN_REPARACION" };
 export const LISTA_CONDICIONES = Object.values(CONDICIONES);
-export const ETIQUETAS_CONDICION = { BUENO: "Bueno", REGULAR: "Regular", MALO: "Malo" };
+export const ETIQUETAS_CONDICION = { BUENO: "Bueno", REGULAR: "Regular", MALO: "Malo", EN_REPARACION: "En reparación" };
+
+// Un activo está "en reparación" si su estado o su condición lo indican.
+export const estaEnReparacion = (a) =>
+    a?.estado === ESTADOS.EN_REPARACION || a?.condicion === CONDICIONES.EN_REPARACION;
 
 // Hoja MOVIMIENTOS → TipoMovimiento (Asignación, Traslado, Mantenimiento,
 // Baja) + préstamo/devolución, que cubren los estados "Prestado" y "Disponible".
